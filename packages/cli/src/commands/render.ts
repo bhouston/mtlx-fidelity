@@ -44,7 +44,12 @@ function formatMaterialLabel(materialPath: string, materialsRoot: string): strin
 }
 
 function normalizeRendererNames(rawRenderers: unknown): string[] {
-  const rendererValues = rawRenderers == null ? [] : Array.isArray(rawRenderers) ? rawRenderers : [rawRenderers];
+  const rendererValues =
+    rawRenderers === undefined || rawRenderers === null
+      ? []
+      : Array.isArray(rawRenderers)
+        ? rawRenderers
+        : [rawRenderers];
   return [
     ...new Set(
       rendererValues
@@ -56,7 +61,8 @@ function normalizeRendererNames(rawRenderers: unknown): string[] {
 }
 
 function normalizeStringList(rawValues: unknown): string[] {
-  const values = rawValues == null ? [] : Array.isArray(rawValues) ? rawValues : [rawValues];
+  const values =
+    rawValues === undefined || rawValues === null ? [] : Array.isArray(rawValues) ? rawValues : [rawValues];
   return [
     ...new Set(
       values
@@ -212,7 +218,7 @@ function InkCreateReferencesApp({ args, onComplete, onError }: InkCreateReferenc
     active,
     failed,
     elapsedText: humanizeTime(elapsedSeconds),
-    etaText: etaSeconds == null ? '?' : humanizeTime(etaSeconds),
+    etaText: etaSeconds === null ? '?' : humanizeTime(etaSeconds),
     footerTone: stopping ? 'yellow' : 'gray',
     footerSuffix: 'Ctrl-C to stop',
   });
@@ -282,8 +288,10 @@ export const command = defineCommand({
       renderers,
       submodulesRoot,
       rendererNames: resolveRendererNames(renderers, normalizeRendererNames(argv.renderers), { defaultToAll: false }),
+      // oxlint-disable-next-line typescript/no-unnecessary-condition -- the handler is also called without yargs defaults.
       concurrency: Math.max(1, argv.concurrency ?? availableParallelism()),
       materialSelectors: [...new Set(materialSelectors)],
+      // oxlint-disable-next-line typescript/no-unnecessary-condition -- the handler is also called without yargs defaults.
       skipExisting: argv.skipExisting ?? false,
       filter: argv.filter,
     };

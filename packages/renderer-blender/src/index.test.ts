@@ -86,7 +86,7 @@ function mockSpawnExitAndCreateTemplate(code: number, stdout = '', stderr = ''):
     };
     process.stdout = new EventEmitter();
     process.stderr = new EventEmitter();
-    queueMicrotask(async () => {
+    const emit = async () => {
       if (commandArgs.includes('--template-output-path')) {
         await createFile(getArgValue(commandArgs, '--template-output-path'));
       }
@@ -97,7 +97,8 @@ function mockSpawnExitAndCreateTemplate(code: number, stdout = '', stderr = ''):
         process.stderr.emit('data', Buffer.from(stderr));
       }
       process.emit('close', code);
-    });
+    };
+    queueMicrotask(() => void emit());
     return process;
   });
 }
@@ -112,7 +113,7 @@ function mockSpawnExitSequence(results: Array<{ code: number; stdout?: string; s
       };
       process.stdout = new EventEmitter();
       process.stderr = new EventEmitter();
-      queueMicrotask(async () => {
+      const emit = async () => {
         if (commandArgs.includes('--template-output-path')) {
           await createFile(getArgValue(commandArgs, '--template-output-path'));
         }
@@ -123,7 +124,8 @@ function mockSpawnExitSequence(results: Array<{ code: number; stdout?: string; s
           process.stderr.emit('data', Buffer.from(result.stderr));
         }
         process.emit('close', result.code);
-      });
+      };
+      queueMicrotask(() => void emit());
       return process;
     });
   }

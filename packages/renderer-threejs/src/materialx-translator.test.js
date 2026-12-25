@@ -96,12 +96,14 @@ describe('vendored three.js MaterialX translator contracts', () => {
       }
     };
     imageLoaderLoadSpy = vi.spyOn(ImageLoader.prototype, 'load').mockImplementation(function (_url, onLoad) {
+      // oxlint-disable-next-line typescript/no-unnecessary-condition -- loaders may be called without a callback.
       onLoad?.({});
       return this;
     });
     imageBitmapLoaderLoadSpy = vi
       .spyOn(ImageBitmapLoader.prototype, 'load')
       .mockImplementation(function (_url, onLoad) {
+        // oxlint-disable-next-line typescript/no-unnecessary-condition -- loaders may be called without a callback.
         onLoad?.({});
         return this;
       });

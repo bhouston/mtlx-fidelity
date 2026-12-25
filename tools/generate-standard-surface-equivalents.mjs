@@ -178,7 +178,7 @@ function convertMaterialContent(sourceContent) {
         return { ok: false, reason: `Mapped input "${mapping.source}" missing connection and value` };
       }
       const transformedValue = mapping.valueTransform ? mapping.valueTransform(value) : value;
-      if (transformedValue == null) {
+      if (transformedValue === null || transformedValue === undefined) {
         return {
           ok: false,
           reason: `Mapped input "${mapping.source}" has unsupported value format (${value})`,

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { command } from './render.js';
 import type { createReferences } from '@mtlx-fidelity/core';
+import type * as NodeOs from 'node:os';
 
 const { availableParallelismMock, createReferencesMock } = vi.hoisted(() => ({
   availableParallelismMock: vi.fn<() => number>(() => 8),
@@ -8,7 +9,7 @@ const { availableParallelismMock, createReferencesMock } = vi.hoisted(() => ({
 }));
 
 vi.mock('node:os', async (importActual) => {
-  const actual = await importActual<typeof import('node:os')>();
+  const actual = await importActual<typeof NodeOs>();
   return {
     ...actual,
     availableParallelism: availableParallelismMock,
