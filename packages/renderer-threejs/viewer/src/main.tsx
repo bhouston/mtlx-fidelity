@@ -23,7 +23,7 @@ const querySchema = z.object({
     const pieces = value.split(',').map((piece) => Number(piece.trim()));
     if (pieces.length !== 3 || pieces.some((piece) => Number.isNaN(piece) || piece < 0 || piece > 1)) {
       context.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: 'Expected backgroundColor as "r,g,b" with values in [0,1].',
       });
       return z.NEVER;
@@ -166,7 +166,7 @@ function disposeMaterialTextures(material: THREE.Material): void {
 function disposeObject3DResources(root: THREE.Object3D): void {
   const materials = new Set<THREE.Material>();
   root.traverse((node: THREE.Object3D) => {
-    const mesh = node as THREE.Mesh;
+    const mesh = node as Partial<THREE.Mesh>;
     if (!mesh.isMesh) {
       return;
     }
@@ -174,7 +174,7 @@ function disposeObject3DResources(root: THREE.Object3D): void {
     const meshMaterial = mesh.material;
     if (Array.isArray(meshMaterial)) {
       for (const material of meshMaterial) {
-        if (material?.isMaterial) {
+        if ((material as Partial<THREE.Material> | undefined)?.isMaterial) {
           materials.add(material);
         }
       }
@@ -193,14 +193,13 @@ function disposeObject3DResources(root: THREE.Object3D): void {
 
 function replicatePrimaryUvToSecondaryUv(model: THREE.Object3D): void {
   model.traverse((node: THREE.Object3D) => {
-    const mesh = node as THREE.Mesh;
+    const mesh = node as Partial<THREE.Mesh>;
     if (!mesh.isMesh || !mesh.geometry) {
       return;
     }
 
-    const primaryUv = mesh.geometry.getAttribute('uv');
-    if (primaryUv && !mesh.geometry.getAttribute('uv1')) {
-      mesh.geometry.setAttribute('uv1', primaryUv.clone());
+    if (mesh.geometry.hasAttribute('uv') && !mesh.geometry.hasAttribute('uv1')) {
+      mesh.geometry.setAttribute('uv1', mesh.geometry.getAttribute('uv').clone());
     }
   });
 }
@@ -209,9 +208,9 @@ function recenterAndNormalizeModel(model: THREE.Object3D): void {
   // First, bake the GLTF node hierarchy into the geometry to match MaterialXView's "Object Space"
   model.updateMatrixWorld(true);
   model.traverse((node: THREE.Object3D) => {
-    const mesh = node as THREE.Mesh;
+    const mesh = node as Partial<THREE.Mesh>;
     if (mesh.isMesh && mesh.geometry) {
-      mesh.geometry.applyMatrix4(mesh.matrixWorld);
+      mesh.geometry.applyMatrix4(node.matrixWorld);
     }
   });
 
@@ -305,6 +304,7 @@ async function buildScene(): Promise<void> {
   scene.environmentRotation.set(0, environmentRotationRadians, 0);
   scene.background = environmentTexture;
   const sceneWithBackgroundRotation = scene as THREE.Scene & { backgroundRotation?: THREE.Euler };
+  // oxlint-disable-next-line typescript/no-unnecessary-condition -- the vendored three.js build may predate backgroundRotation.
   sceneWithBackgroundRotation.backgroundRotation?.set(0, environmentRotationRadians, 0);
 
   const gltfLoader = new GLTFLoader();
@@ -334,8 +334,8 @@ async function buildScene(): Promise<void> {
     throw new Error('MaterialXLoader did not produce a surface material.');
   }
 
-  const calibrationMesh = gltf.scene.getObjectByName('Calibration_Mesh') as THREE.Mesh | undefined;
-  const previewMesh = gltf.scene.getObjectByName('Preview_Mesh') as THREE.Mesh | undefined;
+  const calibrationMesh = gltf.scene.getObjectByName('Calibration_Mesh') as Partial<THREE.Mesh> | undefined;
+  const previewMesh = gltf.scene.getObjectByName('Preview_Mesh') as Partial<THREE.Mesh> | undefined;
   if (calibrationMesh?.isMesh && previewMesh?.isMesh) {
     calibrationMesh.material = resolvedMaterial;
     previewMesh.material = resolvedMaterial;
@@ -345,13 +345,14 @@ async function buildScene(): Promise<void> {
     }
   } else {
     gltf.scene.traverse((node: THREE.Object3D) => {
-      const mesh = node as THREE.Mesh;
+      const mesh = node as Partial<THREE.Mesh>;
       if (mesh.isMesh) {
         mesh.material = resolvedMaterial;
       }
     });
   }
 
+  // oxlint-disable-next-line typescript/no-unnecessary-condition -- the vendored three.js build may predate compileAsync.
   if (typeof renderer.compileAsync === 'function') {
     await renderer.compileAsync(gltf.scene, camera, scene);
   }

@@ -316,6 +316,8 @@ class ThreeJsRenderer implements FidelityRenderer {
     let hasReadMaterialXLogs = false;
     let browserError: Error | undefined;
     let resolveBrowserError: (() => void) | undefined;
+    // Read through a call where control flow analysis cannot see that the page listeners assign it.
+    const getBrowserError = () => browserError;
     const browserErrorSignal = new Promise<void>((resolve) => {
       resolveBrowserError = resolve;
     });
@@ -408,8 +410,9 @@ class ThreeJsRenderer implements FidelityRenderer {
       if (postIdleRenderError) {
         throw createRenderError(postIdleRenderError, logs);
       }
-      if (browserError) {
-        throw browserError;
+      const lateBrowserError = getBrowserError();
+      if (lateBrowserError) {
+        throw lateBrowserError;
       }
 
       await page.screenshot({

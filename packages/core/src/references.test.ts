@@ -713,7 +713,7 @@ export function createAdapter() {
       throw new Error('Expected failed render report.');
     }
     expect(report.error).not.toBeNull();
-    if (report.error == null) {
+    if (!report.error) {
       throw new Error('Expected error details.');
     }
     expect(report.error.message).toContain('Render output is empty');
