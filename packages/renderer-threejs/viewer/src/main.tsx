@@ -198,11 +198,8 @@ function replicatePrimaryUvToSecondaryUv(model: THREE.Object3D): void {
       return;
     }
 
-    // getAttribute returns undefined for a missing attribute, which its type omits.
-    const primaryUv = mesh.geometry.getAttribute('uv') as THREE.BufferAttribute | undefined;
-    const secondaryUv = mesh.geometry.getAttribute('uv1') as THREE.BufferAttribute | undefined;
-    if (primaryUv && !secondaryUv) {
-      mesh.geometry.setAttribute('uv1', primaryUv.clone());
+    if (mesh.geometry.hasAttribute('uv') && !mesh.geometry.hasAttribute('uv1')) {
+      mesh.geometry.setAttribute('uv1', mesh.geometry.getAttribute('uv').clone());
     }
   });
 }
