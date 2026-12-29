@@ -25,11 +25,11 @@
     "@mtlx-fidelity/renderer-materialxview": "workspace:*",
     "@mtlx-fidelity/renderer-threejs": "workspace:*",
     "@mtlx-fidelity/samples": "workspace:*",
-    "humanize-units": "^2.0.4",
+    "humanize-units": "^2.1.1",
     "ink": "^7.1.1",
     "react": "^19.3.1",
     "yargs": "^18.2.0",
-    "yargs-file-commands": "^2.1.0"
+    "yargs-file-commands": "^2.1.2"
   },
   "devDependencies": {
     "@types/react": "^19.3.0"
